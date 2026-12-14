@@ -4,5 +4,5 @@
 #include "sonic/resource_loader.hpp"
 
 int main() {
-    return Game::RunGameWithSfmlBackend(loadResources);
+    return Game::RunGameWithRaylibBackend(loadResources);
 }

@@ -1,11 +1,11 @@
-#include "SfmlArtist.h"
+#include "RaylibArtist.h"
 #include "SFML/Graphics/Color.hpp"
 #include <string>
 
-SfmlArtist::SfmlArtist(sf::RenderWindow &renderWindow)
+RaylibArtist::RaylibArtist(sf::RenderWindow &renderWindow)
     : renderWindow_(renderWindow) {}
 
-void SfmlArtist::drawTextureRect(const art::Texture &texture,
+void RaylibArtist::drawTextureRect(const art::Texture &texture,
                                  art::Rect rect,
                                  art::Vector2D<float> pos,
                                  art::Artist::TransformProps transform) {
@@ -14,39 +14,38 @@ void SfmlArtist::drawTextureRect(const art::Texture &texture,
         transform);
 }
 
-void SfmlArtist::drawSprite(const art::Sprite &sprite,
+void RaylibArtist::drawSprite(const art::Sprite &sprite,
                             art::Vector2D<float> pos,
                             art::Artist::TransformProps transform) {
 
-    sf::Texture &sfmlTexture = ((SfmlTexture &)sprite.texture).internal;
+    sf::Texture &raylibTexture = ((RaylibTexture &)sprite.texture).internal;
 
-    sf::IntRect sfmlSpriteRect((int)sprite.rect.x, (int)sprite.rect.y,
+    sf::IntRect raylibSpriteRect((int)sprite.rect.x, (int)sprite.rect.y,
                                (int)sprite.rect.width, (int)sprite.rect.height);
 
-    sf::Sprite sfmlSprite(sfmlTexture, sfmlSpriteRect);
+    sf::Sprite raylibSprite(raylibTexture, raylibSpriteRect);
 
     if (transform.blending.has_value()) {
-        sfmlSprite.setColor(sf::Color(transform.blending->rgba()));
+        raylibSprite.setColor(sf::Color(transform.blending->rgba()));
     }
 
-    sfmlSprite.setPosition(pos.x, pos.y);
-    sfmlSprite.setRotation(transform.angle);
+    raylibSprite.setPosition(pos.x, pos.y);
+    raylibSprite.setRotation(transform.angle);
 
-    //    sf::Vector2f sfmlScale(transform.scale.x, transform.scale.y);
-    sf::Vector2f sfmlScale(1, 1);
-    sfmlScale.x *= (transform.flipHorizontal) ? -1.f : 1.f;
-    sfmlScale.y *= (transform.flipVertical) ? -1.f : 1.f;
-    sfmlSprite.setOrigin(sprite.offset.x, sprite.offset.y);
-    sfmlSprite.setScale(sfmlScale);
+    sf::Vector2f raylibScale(1, 1);
+    raylibScale.x *= (transform.flipHorizontal) ? -1.f : 1.f;
+    raylibScale.y *= (transform.flipVertical) ? -1.f : 1.f;
+    raylibSprite.setOrigin(sprite.offset.x, sprite.offset.y);
+    raylibSprite.setScale(raylibScale);
 
-    renderWindow_.draw(sfmlSprite);
+    renderWindow_.draw(raylibSprite);
 }
 
-void SfmlArtist::render() { renderWindow_.display(); }
+void RaylibArtist::render() { renderWindow_.display(); }
 
-void SfmlArtist::renderClear() { renderWindow_.clear(bgColor_); }
+void RaylibArtist::renderClear() { renderWindow_.clear(bgColor_); }
 
-void SfmlArtist::drawText(const std::string &text,
+void RaylibArtist::drawText(const std::string &text,
                           art::Vector2D<float> pos,
                           const art::SpriteFont &font,
                           DrawTextProps props) {
@@ -101,7 +100,7 @@ void SfmlArtist::drawText(const std::string &text,
     }
 }
 
-std::string::const_iterator SfmlArtist::procTextRowAndReturnWidth(
+std::string::const_iterator RaylibArtist::procTextRowAndReturnWidth(
     std::string::const_iterator startString,
     std::string::const_iterator endString, const art::SpriteFont &font,
     std::function<void(char letter, std::optional<art::Sprite> letterSpr,
@@ -136,7 +135,7 @@ std::string::const_iterator SfmlArtist::procTextRowAndReturnWidth(
     return chPtr;
 }
 
-void SfmlArtist::drawRectangleRadius(art::Vector2D<float> radius,
+void RaylibArtist::drawRectangleRadius(art::Vector2D<float> radius,
                                      art::Vector2D<float> pos,
                                      DrawRectangleProps props) {
     sf::RectangleShape rs;

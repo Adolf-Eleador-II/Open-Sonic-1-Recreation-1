@@ -4,7 +4,7 @@
 #include "engine/core/game_enviroment/Scene.h"
 #include "engine/core/game_enviroment/artist/sprite.hpp"
 #include "sonic/entities/TitleMenuEntity.h"
-#include "engine/sfml_game_environment/SfmlGameEnvironment.h"
+#include "engine/raylib_game_environment/RaylibGameEnvironment.h"
 
 #include <memory>
 

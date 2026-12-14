@@ -1,19 +1,19 @@
-#ifndef OS1R_SFMLDJ_H
-#define OS1R_SFMLDJ_H
+#ifndef OS1R_RAYLIBDJ_H
+#define OS1R_RAYLIBDJ_H
 
 #include <SFML/Audio.hpp>
 #include "engine/core/game_enviroment/dj/Dj.h"
 #include <list>
 
-struct SfmlSound : public dj::Sound {
+struct RaylibSound : public dj::Sound {
     sf::SoundBuffer buffer;
 };
 
-struct SfmlMusic : public dj::Music {
+struct RaylibMusic : public dj::Music {
     sf::Music music;
 };
 
-class SfmlDj : public dj::Dj {
+class RaylibDj : public dj::Dj {
 public:
     void playSound(dj::Sound &snd) override;
     void stopSound(dj::Sound &snd) override;
@@ -40,4 +40,4 @@ private:
     int musicVolume_ = 100;
 };
 
-#endif // OS1R_SFMLDJ_H
+#endif // OS1R_RAYLIBDJ_H

@@ -24,20 +24,20 @@ void Game::drawLoop() {
     entityPoolEventLoop_.draw();
 }
 
-int Game::RunGameWithSfmlBackend(const LoadResourcesFunction &loadResFun) {
-    SfmlGameEnvironment env;
+int Game::RunGameWithRaylibBackend(const LoadResourcesFunction &loadResFun) {
+    RaylibGameEnvironment env;
 
-    Game game(env, env.sfmlArtist(), loadResFun);
+    Game game(env, env.raylibArtist(), loadResFun);
 
     game.loop();
 
     return 0;
 }
 
-Game::Game(GameEnvironment &env, SfmlArtist &sfmlArtist,
+Game::Game(GameEnvironment &env, RaylibArtist &raylibArtist,
            const LoadResourcesFunction &loadResourcesFun)
     : sceneDirector_(entityPoolEventLoop_.pool(), sceneCtxs_),
-      artist_(sfmlArtist),
+      artist_(raylibArtist),
       env_(env), entityPoolEventLoop_(entCtxs_) {
     env.init();
 

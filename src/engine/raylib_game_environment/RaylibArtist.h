@@ -1,5 +1,5 @@
-#ifndef OS1R_SFMLARTIST_H
-#define OS1R_SFMLARTIST_H
+#ifndef OS1R_RAYLIBARTIST_H
+#define OS1R_RAYLIBARTIST_H
 
 #include "SFML/Graphics/Color.hpp"
 #include "engine/core/game_enviroment/artist/Artist.h"
@@ -10,14 +10,14 @@
 #include <functional>
 #include <optional>
 
-struct SfmlTexture : public art::Texture {
-    explicit SfmlTexture(const sf::Texture &tex) : internal(tex) {}
+struct RaylibTexture : public art::Texture {
+    explicit RaylibTexture(const sf::Texture &tex) : internal(tex) {}
     sf::Texture internal;
 };
 
-class SfmlArtist : public art::Artist {
+class RaylibArtist : public art::Artist {
 public:
-    explicit SfmlArtist(sf::RenderWindow &renderWindow);
+    explicit RaylibArtist(sf::RenderWindow &renderWindow);
 
     void setBackgroundColor(art::Color color) override {
         bgColor_ = sf::Color(color.rgba());
@@ -43,7 +43,7 @@ public:
     void renderClear();
     void render();
 
-    inline sf::RenderWindow &sfmlRenderWindow() { return renderWindow_; }
+    inline sf::RenderWindow &raylibRenderWindow() { return renderWindow_; }
 
 private:
     sf::RenderWindow &renderWindow_;
@@ -60,4 +60,4 @@ private:
             onLetter);
 };
 
-#endif // OS1R_SFMLARTIST_H
+#endif // OS1R_RAYLIBARTIST_H

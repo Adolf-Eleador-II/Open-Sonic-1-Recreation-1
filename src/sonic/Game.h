@@ -11,7 +11,7 @@
 #include "engine/core/game_enviroment/SceneContext.h"
 #include "entities/Entity.h"
 #include "level/level-loader.hpp"
-#include "engine/sfml_game_environment/SfmlGameEnvironment.h"
+#include "engine/raylib_game_environment/RaylibGameEnvironment.h"
 
 #include "entities/TitleMenuEntity.h"
 
@@ -29,10 +29,10 @@ using LoadResourcesFunction = std::function<std::unique_ptr<IStorableResource>(
 
 class Game {
 public:
-    static int RunGameWithSfmlBackend(const LoadResourcesFunction &loadResFun);
+    static int RunGameWithRaylibBackend(const LoadResourcesFunction &loadResFun);
 
 private:
-    Game(GameEnvironment &env, SfmlArtist &sfmlArtist,
+    Game(GameEnvironment &env, RaylibArtist &raylibArtist,
          const LoadResourcesFunction &loadResourcesFun);
 
     void loop();

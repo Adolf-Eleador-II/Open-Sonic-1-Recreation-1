@@ -1,10 +1,10 @@
-#ifndef OS1R_SFMLTEXTURELOADER_H
-#define OS1R_SFMLTEXTURELOADER_H
+#ifndef OS1R_RAYLIBTEXTURELOADER_H
+#define OS1R_RAYLIBTEXTURELOADER_H
 
-#include "SfmlArtist.h"
+#include "RaylibArtist.h"
 #include "engine/core/game_enviroment/artist/TextureLoader.h"
 
-class SfmlTextureLoader : public resource_store::TextureLoader {
+class RaylibTextureLoader : public resource_store::TextureLoader {
 public:
     std::unique_ptr<art::Texture>
     loadFromFile(const std::string &path) override;
@@ -13,4 +13,4 @@ public:
                         size_t width) override;
 };
 
-#endif // OS1R_SFMLTEXTURELOADER_H
+#endif // OS1R_RAYLIBTEXTURELOADER_H

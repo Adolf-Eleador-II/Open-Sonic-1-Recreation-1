@@ -1,12 +1,12 @@
-#include "SfmlGameEnvironment.h"
+#include "RaylibGameEnvironment.h"
 
-void SfmlGameEnvironment::init() {
+void RaylibGameEnvironment::init() {
     renderWindow_.create(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
                          WINDOW_TITLE);
     renderWindow_.setFramerateLimit(60);
 }
 
-void SfmlGameEnvironment::beginFrame() {
+void RaylibGameEnvironment::beginFrame() {
     input_.reset();
     artist_.renderClear();
 
@@ -16,12 +16,12 @@ void SfmlGameEnvironment::beginFrame() {
     }
 }
 
-void SfmlGameEnvironment::endFrame() {
+void RaylibGameEnvironment::endFrame() {
     artist_.render();
     dj_.removeStoppedSounds();
 }
 
-void SfmlGameEnvironment::handleEvent(sf::Event event) {
+void RaylibGameEnvironment::handleEvent(sf::Event event) {
     switch (event.type) {
 
     case sf::Event::Closed:
@@ -34,7 +34,7 @@ void SfmlGameEnvironment::handleEvent(sf::Event event) {
     }
 }
 
-void SfmlGameEnvironment::handleKeyPressed(sf::Event::KeyEvent keyEvent) {
+void RaylibGameEnvironment::handleKeyPressed(sf::Event::KeyEvent keyEvent) {
     switch (keyEvent.code) {
     case sf::Keyboard::F: {
         currentWindowScale_++;
@@ -52,7 +52,7 @@ void SfmlGameEnvironment::handleKeyPressed(sf::Event::KeyEvent keyEvent) {
     input_.press(keyEvent);
 }
 
-void SfmlGameEnvironment::scaleWindow(WindowScale scale) {
+void RaylibGameEnvironment::scaleWindow(WindowScale scale) {
     if (scale == WindowScale::FULL_SCREEN) {
         renderWindow_.create(sf::VideoMode::getDesktopMode(), WINDOW_TITLE,
                              sf::Style::Fullscreen);

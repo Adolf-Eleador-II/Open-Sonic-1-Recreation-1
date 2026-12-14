@@ -34,7 +34,7 @@ struct IInputMgr {
     virtual ~IInputMgr() = default;
 };
 
-class SfmlInput : public IInputMgr {
+class InputMgr : public IInputMgr {
 public:
     bool isKeyLeft() override {
         return sf::Keyboard::isKeyPressed(sf::Keyboard::Left);

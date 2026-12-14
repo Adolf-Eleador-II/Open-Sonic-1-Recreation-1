@@ -1,4 +1,4 @@
-#include "SfmlTextureLoader.h"
+#include "RaylibTextureLoader.h"
 
 #include <format>
 #include <iostream>
@@ -8,7 +8,7 @@
 #include "SFML/Graphics/Image.hpp"
 
 std::unique_ptr<art::Texture>
-SfmlTextureLoader::loadFromFile(const std::string &path) {
+RaylibTextureLoader::loadFromFile(const std::string &path) {
     sf::Texture tex;
 
     auto isSuccessful = tex.loadFromFile(path);
@@ -17,12 +17,12 @@ SfmlTextureLoader::loadFromFile(const std::string &path) {
         throw std::invalid_argument(std::format("Texture with path {} failed to load", path));
     }
 
-    return std::unique_ptr<art::Texture>(new SfmlTexture(tex));
+    return std::unique_ptr<art::Texture>(new RaylibTexture(tex));
 }
 
 
 std::unique_ptr<art::Texture>
-SfmlTextureLoader::loadFromPixelBuffer(const std::vector<uint8_t> &pixelBuffer, size_t width) {
+RaylibTextureLoader::loadFromPixelBuffer(const std::vector<uint8_t> &pixelBuffer, size_t width) {
     constexpr int RGBA_WORD_SIZE = 4;
 
     auto height = (pixelBuffer.size() / RGBA_WORD_SIZE) / width;
@@ -31,5 +31,5 @@ SfmlTextureLoader::loadFromPixelBuffer(const std::vector<uint8_t> &pixelBuffer, 
     tex.create(width, height);
     tex.update(pixelBuffer.data());
 
-    return std::unique_ptr<art::Texture>(new SfmlTexture(tex));
+    return std::unique_ptr<art::Texture>(new RaylibTexture(tex));
 }

@@ -1,24 +1,24 @@
-#ifndef OS1R_SFMLGAMEENVIRONMENT_H
-#define OS1R_SFMLGAMEENVIRONMENT_H
+#ifndef OS1R_RAYLIBGAMEENVIRONMENT_H
+#define OS1R_RAYLIBGAMEENVIRONMENT_H
 
 #include "SFML/Graphics.hpp"
 
-#include "SfmlArtist.h"
-#include "SfmlAudioLoader.h"
-#include "SfmlDj.h"
-#include "SfmlTextureLoader.h"
+#include "RaylibArtist.h"
+#include "RaylibAudioLoader.h"
+#include "RaylibDj.h"
+#include "RaylibTextureLoader.h"
 
 #include "engine/core/game_enviroment/GameEnvironment.h"
 #include "engine/core/game_enviroment/InputMgr.h"
 
-class SfmlGameEnvironment : public GameEnvironment {
+class RaylibGameEnvironment : public GameEnvironment {
 private:
     static constexpr int WINDOW_WIDTH = 426;
     static constexpr int WINDOW_HEIGHT = 240;
-    static constexpr char WINDOW_TITLE[] = "OS1R / SFML";
+    static constexpr char WINDOW_TITLE[] = "OS1R / Raylib";
 
 public:
-    SfmlGameEnvironment() : artist_(renderWindow_) {}
+    RaylibGameEnvironment() : artist_(renderWindow_) {}
 
     void init() override;
     void beginFrame() override;
@@ -37,15 +37,15 @@ public:
     }
     dj::AudioLoader &audioLoader() override { return audioLoader_; }
 
-    SfmlArtist &sfmlArtist() { return artist_; }
+    RaylibArtist &raylibArtist() { return artist_; }
 
 private:
     sf::RenderWindow renderWindow_;
-    SfmlArtist artist_;
-    SfmlTextureLoader textureLoader_;
-    SfmlInput input_;
-    SfmlDj dj_;
-    SfmlAudioLoader audioLoader_;
+    RaylibArtist artist_;
+    RaylibTextureLoader textureLoader_;
+    InputMgr input_;
+    RaylibDj dj_;
+    RaylibAudioLoader audioLoader_;
 
     enum class WindowScale { X1 = 1, X2, X3, FULL_SCREEN };
 
@@ -58,4 +58,4 @@ private:
     void scaleWindow(WindowScale scale);
 };
 
-#endif // OS1R_SFMLGAMEENVIRONMENT_H
+#endif // OS1R_RAYLIBGAMEENVIRONMENT_H
