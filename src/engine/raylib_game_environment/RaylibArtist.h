@@ -1,27 +1,33 @@
 #ifndef OS1R_RAYLIBARTIST_H
 #define OS1R_RAYLIBARTIST_H
 
-#include "SFML/Graphics/Color.hpp"
 #include "engine/core/game_enviroment/artist/Artist.h"
-
-#include "SFML/Graphics.hpp"
-#include "engine/core/game_enviroment/artist/color.hpp"
 #include "engine/core/game_enviroment/artist/sprite.hpp"
 #include <functional>
 #include <optional>
 
 struct RaylibTexture : public art::Texture {
-    explicit RaylibTexture(const sf::Texture &tex) : internal(tex) {}
-    sf::Texture internal;
+    explicit RaylibTexture(const void* tex); // rl::Texture2D
+    ~RaylibTexture() override;
+
+    RaylibTexture(const RaylibTexture&) = delete;
+    RaylibTexture& operator=(const RaylibTexture&) = delete;
+
+    RaylibTexture(RaylibTexture&& other) noexcept;
+    RaylibTexture& operator=(RaylibTexture&& other) noexcept;
+
+    void* internal = nullptr; // rl::Texture2D
 };
 
 class RaylibArtist : public art::Artist {
 public:
-    explicit RaylibArtist(sf::RenderWindow &renderWindow);
+    explicit RaylibArtist(void* renderWindow); // rl::RenderTexture2D
+    ~RaylibArtist() override;
+    
+    RaylibArtist(const RaylibArtist&) = delete;
+    RaylibArtist& operator=(const RaylibArtist&) = delete;
 
-    void setBackgroundColor(art::Color color) override {
-        bgColor_ = sf::Color(color.rgba());
-    }
+    void setBackgroundColor(art::Color color) override;
 
     void drawTextureRect(const art::Texture &texture,
                          art::Rect rect, art::Vector2D<float> pos,
@@ -43,11 +49,11 @@ public:
     void renderClear();
     void render();
 
-    inline sf::RenderWindow &raylibRenderWindow() { return renderWindow_; }
-
 private:
-    sf::RenderWindow &renderWindow_;
-    sf::Color bgColor_;
+    void* renderWindow_; // rl::RenderTexture2D
+    void* bgColor_;
+    static constexpr int WINDOW_WIDTH = 426;
+    static constexpr int WINDOW_HEIGHT = 240;
 
 private:
     std::string::const_iterator procTextRowAndReturnWidth(

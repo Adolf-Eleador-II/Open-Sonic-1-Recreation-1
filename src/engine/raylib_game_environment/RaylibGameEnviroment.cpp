@@ -1,19 +1,30 @@
 #include "RaylibGameEnvironment.h"
+#include <raylib.h>
+
+RaylibGameEnvironment::RaylibGameEnvironment()
+    : renderWindow_(new RenderTexture2D{})
+    , artist_(renderWindow_)
+{}
+
+RaylibGameEnvironment::~RaylibGameEnvironment() {
+    auto* target = static_cast<RenderTexture2D*>(renderWindow_);
+    UnloadRenderTexture(*target);
+    delete target;
+}
 
 void RaylibGameEnvironment::init() {
-    renderWindow_.create(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-                         WINDOW_TITLE);
-    renderWindow_.setFramerateLimit(60);
+    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE);
+    SetTargetFPS(60);
+    auto* target = static_cast<RenderTexture2D*>(renderWindow_);
+    *target = LoadRenderTexture(WINDOW_WIDTH, WINDOW_HEIGHT);
+    SetTextureFilter(target->texture, TEXTURE_FILTER_POINT);
 }
 
 void RaylibGameEnvironment::beginFrame() {
     input_.reset();
     artist_.renderClear();
 
-    sf::Event event{};
-    while (renderWindow_.pollEvent(event)) {
-        handleEvent(event);
-    }
+    handleEvent();
 }
 
 void RaylibGameEnvironment::endFrame() {
@@ -21,49 +32,54 @@ void RaylibGameEnvironment::endFrame() {
     dj_.removeStoppedSounds();
 }
 
-void RaylibGameEnvironment::handleEvent(sf::Event event) {
-    switch (event.type) {
+bool RaylibGameEnvironment::isRunning() { return !WindowShouldClose(); }
+void RaylibGameEnvironment::exitGame() { CloseWindow(); }
 
-    case sf::Event::Closed:
-        renderWindow_.close();
-        break;
+void RaylibGameEnvironment::handleEvent() {
+    if (WindowShouldClose()) {
+        CloseWindow();
+        return;
+    }
 
-    case sf::Event::KeyPressed:
-        handleKeyPressed(event.key);
-        break;
+    int key = GetKeyPressed();
+    while (key != 0) {
+        handleKeyPressed(key);
+        key = GetKeyPressed();
     }
 }
 
-void RaylibGameEnvironment::handleKeyPressed(sf::Event::KeyEvent keyEvent) {
-    switch (keyEvent.code) {
-    case sf::Keyboard::F: {
-        currentWindowScale_++;
-
-        if (currentWindowScale_ > (int)WindowScale::FULL_SCREEN) {
-            currentWindowScale_ = (int)WindowScale::X1;
+void RaylibGameEnvironment::handleKeyPressed(int keyCode) {
+    switch (keyCode) {
+        case KEY_F: {
+            currentWindowScale_++;
+            if (currentWindowScale_ > (int)WindowScale::FULL_SCREEN) {
+                currentWindowScale_ = (int)WindowScale::X1;
+            }
+            scaleWindow((WindowScale)currentWindowScale_);
+            break;
         }
-
-        scaleWindow((WindowScale)currentWindowScale_);
-
-        break;
-    }
     }
 
-    input_.press(keyEvent);
+    input_.press(keyCode);
 }
 
 void RaylibGameEnvironment::scaleWindow(WindowScale scale) {
     if (scale == WindowScale::FULL_SCREEN) {
-        renderWindow_.create(sf::VideoMode::getDesktopMode(), WINDOW_TITLE,
-                             sf::Style::Fullscreen);
+        int screenWidth = GetScreenWidth();
+        int screenHeight = GetScreenHeight();
+        SetWindowSize(screenWidth,screenHeight);
+        ToggleBorderlessWindowed();
     } else {
         auto intScale = (int)scale;
-        renderWindow_.create(
-            sf::VideoMode(WINDOW_WIDTH * intScale, WINDOW_HEIGHT * intScale),
-            WINDOW_TITLE);
+        int monitor = GetCurrentMonitor();
+        int monitorW = GetMonitorWidth(monitor);
+        int monitorH = GetMonitorHeight(monitor);
+
+        if(scale == WindowScale::X1)
+            ToggleBorderlessWindowed();
+        SetWindowSize(WINDOW_WIDTH * intScale, WINDOW_HEIGHT * intScale);
+        SetWindowPosition((monitorW - WINDOW_WIDTH * intScale) / 2, (monitorH - WINDOW_HEIGHT * intScale) / 2);
     }
 
-    renderWindow_.setFramerateLimit(60);
-    renderWindow_.setView(
-        sf::View(sf::FloatRect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT)));
+    ClearBackground(RAYWHITE);
 }

@@ -8,7 +8,6 @@
 #include "engine/core/game_enviroment/artist/TextureLoader.h"
 #include "new-terrain.hpp"
 
-#include <SFML/Graphics.hpp>
 #include <memory>
 
 namespace terrain {

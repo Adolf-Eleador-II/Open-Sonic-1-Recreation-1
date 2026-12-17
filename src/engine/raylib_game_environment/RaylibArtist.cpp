@@ -1,9 +1,44 @@
 #include "RaylibArtist.h"
-#include "SFML/Graphics/Color.hpp"
 #include <string>
+#include <raylib.h>
 
-RaylibArtist::RaylibArtist(sf::RenderWindow &renderWindow)
-    : renderWindow_(renderWindow) {}
+RaylibTexture::RaylibTexture(const void* tex) {
+    if (tex != nullptr) {
+        const auto* rlTex = static_cast<const Texture2D*>(tex);
+        internal = new Texture2D(*rlTex);
+    }
+}
+
+RaylibTexture::~RaylibTexture() {
+    delete static_cast<Texture2D*>(internal);
+}
+
+RaylibTexture::RaylibTexture(RaylibTexture&& other) noexcept
+    : internal(other.internal) {
+    other.internal = nullptr;
+}
+
+RaylibTexture& RaylibTexture::operator=(RaylibTexture&& other) noexcept {
+    if (this != &other) {
+        delete static_cast<Texture2D*>(internal);
+        internal = other.internal;
+        other.internal = nullptr;
+    }
+    return *this;
+}
+
+RaylibArtist::RaylibArtist(void* renderWindow)
+    : renderWindow_(renderWindow) {
+    bgColor_ = new ::Color;
+}
+
+RaylibArtist::~RaylibArtist() {
+    delete static_cast<::Color*>(bgColor_);
+}
+
+void RaylibArtist::setBackgroundColor(art::Color color) {
+    *static_cast<::Color*>(bgColor_) = GetColor(color.rgba());
+}
 
 void RaylibArtist::drawTextureRect(const art::Texture &texture,
                                  art::Rect rect,
@@ -17,33 +52,84 @@ void RaylibArtist::drawTextureRect(const art::Texture &texture,
 void RaylibArtist::drawSprite(const art::Sprite &sprite,
                             art::Vector2D<float> pos,
                             art::Artist::TransformProps transform) {
+    const auto& rlWrapper = static_cast<const RaylibTexture&>(sprite.texture);
+    auto* raylibTexturePtr = static_cast<Texture2D*>(rlWrapper.internal);
+    const Texture2D& raylibTexture = *raylibTexturePtr;
 
-    sf::Texture &raylibTexture = ((RaylibTexture &)sprite.texture).internal;
-
-    sf::IntRect raylibSpriteRect((int)sprite.rect.x, (int)sprite.rect.y,
-                               (int)sprite.rect.width, (int)sprite.rect.height);
-
-    sf::Sprite raylibSprite(raylibTexture, raylibSpriteRect);
-
-    if (transform.blending.has_value()) {
-        raylibSprite.setColor(sf::Color(transform.blending->rgba()));
+    Rectangle spriteRect = {
+        ((float)((int)(sprite.rect.x))), ((float)((int)(sprite.rect.y))),
+        ((float)((int)(sprite.rect.width))), ((float)((int)(sprite.rect.height)))
+    };
+    
+    float originX = (float)sprite.offset.x;
+    float originY = (float)sprite.offset.y;
+    
+    if (transform.flipHorizontal){
+        spriteRect.width *= -1.f;
+        originX = sprite.rect.width - originX;
+    }
+    if (transform.flipVertical){
+        spriteRect.height *= -1.f;
+        originY = sprite.rect.height - originY;
     }
 
-    raylibSprite.setPosition(pos.x, pos.y);
-    raylibSprite.setRotation(transform.angle);
+    Rectangle dstRect = {
+        (float)((int)(pos.x)),
+        (float)((int)(pos.y)),
+        spriteRect.width * 1.f,
+        spriteRect.height * 1.f
+    };
 
-    sf::Vector2f raylibScale(1, 1);
-    raylibScale.x *= (transform.flipHorizontal) ? -1.f : 1.f;
-    raylibScale.y *= (transform.flipVertical) ? -1.f : 1.f;
-    raylibSprite.setOrigin(sprite.offset.x, sprite.offset.y);
-    raylibSprite.setScale(raylibScale);
+    Color tint = WHITE;
+    if (transform.blending.has_value()) {
+        tint = GetColor(transform.blending->rgba());
+    }
 
-    renderWindow_.draw(raylibSprite);
+    DrawTexturePro(
+        raylibTexture,
+        spriteRect,
+        dstRect,
+        {originX, originY},
+        transform.angle,
+        tint
+    );
 }
 
-void RaylibArtist::render() { renderWindow_.display(); }
+void RaylibArtist::renderClear() {
+    auto* target = static_cast<RenderTexture2D*>(renderWindow_);
+    auto* bg = static_cast<::Color*>(bgColor_);
+    
+    BeginTextureMode(*target);
+    ClearBackground(*bg);
+}
 
-void RaylibArtist::renderClear() { renderWindow_.clear(bgColor_); }
+void RaylibArtist::render() {
+    EndTextureMode();
+
+    float screenW = static_cast<float>(GetScreenWidth());
+    float screenH = static_cast<float>(GetScreenHeight());
+    float scale = fminf(screenW / WINDOW_WIDTH, screenH / WINDOW_HEIGHT);
+
+    Rectangle destRect = {
+        (screenW - WINDOW_WIDTH * scale) * 0.5f,
+        (screenH - WINDOW_HEIGHT * scale) * 0.5f,
+        WINDOW_WIDTH * scale,
+        WINDOW_HEIGHT * scale
+    };
+
+    auto* target = static_cast<RenderTexture2D*>(renderWindow_);
+    Rectangle sourceRect = {
+        0.0f,
+        0.0f,
+        static_cast<float>(target->texture.width),
+        -static_cast<float>(target->texture.height)
+    };
+
+    BeginDrawing();
+        ClearBackground(BLACK);
+        DrawTexturePro(target->texture, sourceRect, destRect, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
+    EndDrawing();
+}
 
 void RaylibArtist::drawText(const std::string &text,
                           art::Vector2D<float> pos,
@@ -59,13 +145,13 @@ void RaylibArtist::drawText(const std::string &text,
             return;
         }
 
-        sf::RectangleShape emptyChRect(
-            sf::Vector2f(font.spaceWidth(), font.lineHeight()));
-
-        emptyChRect.setFillColor(sf::Color::White);
-        emptyChRect.setPosition(charPos.x + p.x, charPos.y);
-
-        renderWindow_.draw(emptyChRect);
+        DrawRectangle(
+            charPos.x + p.x,
+            charPos.y,
+            font.spaceWidth(),
+            font.lineHeight(),
+            WHITE
+        );
     };
 
     auto start = text.begin();
@@ -138,22 +224,21 @@ std::string::const_iterator RaylibArtist::procTextRowAndReturnWidth(
 void RaylibArtist::drawRectangleRadius(art::Vector2D<float> radius,
                                      art::Vector2D<float> pos,
                                      DrawRectangleProps props) {
-    sf::RectangleShape rs;
+    Rectangle outlineRec = { pos.x, pos.y, radius.x * 2, radius.y * 2};
+    Rectangle innerRec = { pos.x - radius.x, pos.y - radius.y, radius.x * 2.0f, radius.y * 2.0f };
+    Vector2 origin = { static_cast<float>(radius.x), static_cast<float>(radius.y) };
 
-    rs.setPosition(pos.x, pos.y);
-    rs.setOrigin(radius.x, radius.y);
-    rs.setSize(sf::Vector2f(radius.x * 2, radius.y * 2));
-
-    sf::Color color = props.fillColor.has_value()
-                          ? sf::Color(props.fillColor->rgba())
-                          : sf::Color::White;
-    sf::Color outline = props.borderColor.has_value()
-                            ? sf::Color(props.borderColor->rgba())
-                            : sf::Color::Transparent;
-
-    rs.setFillColor(color);
-    rs.setOutlineColor(outline);
-    rs.setOutlineThickness(props.borderThickness);
-
-    renderWindow_.draw(rs);
+    Color color = props.fillColor.has_value()
+        ? GetColor(props.fillColor->rgba())
+        : WHITE;
+    Color outline = props.borderColor.has_value()
+        ? GetColor(props.borderColor->rgba())
+        : BLANK;
+    
+    if (props.borderThickness > 0.0f && outline.a > 0){
+        DrawRectanglePro(outlineRec, origin, 0.0f, outline);
+    }
+    if (color.a > 0) {
+        DrawRectanglePro(innerRec, origin, 0.0f, color);
+    }
 }

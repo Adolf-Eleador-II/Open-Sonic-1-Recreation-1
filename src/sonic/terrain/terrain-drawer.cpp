@@ -110,17 +110,23 @@ void TerrainDrawer::drawChunk(const Chunk &chunk, float x, float y) const {
 void terrain::TerrainDrawer::drawChunkBlockDebug(terrain::ChunkBlock &block,
                                                  float x, int j, float y,
                                                  int i) const {
-    float sprLeft = block.xFlip ? TERRAIN_TILE_SIZE : 0;
-    float sprTop = (TERRAIN_TILE_SIZE * block.tile.id) +
-                   (block.yFlip ? TERRAIN_TILE_SIZE : 0);
+    art::Rect rect = {
+        .x = 0,
+        .y = static_cast<float>(block.tile.id * TERRAIN_TILE_SIZE),
+        .width = TERRAIN_TILE_SIZE,
+        .height = TERRAIN_TILE_SIZE
+    };
 
-    float sprWidth = block.xFlip ? -TERRAIN_TILE_SIZE : TERRAIN_TILE_SIZE;
-    float sprHeight = block.yFlip ? -TERRAIN_TILE_SIZE : TERRAIN_TILE_SIZE;
+    art::Vector2D<float> offset = {
+        static_cast<float>(16 * block.xFlip), 
+        static_cast<float>(16 * block.yFlip)
+    };
 
     art::Sprite spr = {
         .texture = *m_texTiles,
-        .rect = {
-            .x = sprLeft, .y = sprTop, .width = sprWidth, .height = sprHeight}};
+        .rect = rect,
+        .offset = offset
+    };
 
     art::Vector2D<float> pos = {
         .x = x + j * TERRAIN_TILE_SIZE - m_camera.getPos().x,
@@ -135,8 +141,14 @@ void terrain::TerrainDrawer::drawChunkBlockDebug(terrain::ChunkBlock &block,
 
     color.alpha = ((i + j) % 2) ? 0xF0 : 0xD0;
 
-    if (block.solidityNormalLayer != BlockSolidity::EMPTY)
-        artist_.drawSprite(spr, pos, {.blending = color});
+    if (block.solidityNormalLayer != BlockSolidity::EMPTY){
+        artist_.drawSprite(spr, pos, {
+            .flipHorizontal = block.xFlip,
+            .flipVertical = block.yFlip,
+            .scale = {1.f, 1.f},
+            .blending = color}
+        );
+    }
 }
 
 void terrain::TerrainDrawer::drawChunkById(int chunkId, float x,

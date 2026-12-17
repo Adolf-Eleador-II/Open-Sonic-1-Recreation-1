@@ -1,8 +1,6 @@
 #ifndef OS1R_RAYLIBGAMEENVIRONMENT_H
 #define OS1R_RAYLIBGAMEENVIRONMENT_H
 
-#include "SFML/Graphics.hpp"
-
 #include "RaylibArtist.h"
 #include "RaylibAudioLoader.h"
 #include "RaylibDj.h"
@@ -18,15 +16,16 @@ private:
     static constexpr char WINDOW_TITLE[] = "OS1R / Raylib";
 
 public:
-    RaylibGameEnvironment() : artist_(renderWindow_) {}
+    explicit RaylibGameEnvironment();
+    ~RaylibGameEnvironment() override;
 
     void init() override;
     void beginFrame() override;
     void endFrame() override;
 
-    inline bool isRunning() override { return renderWindow_.isOpen(); }
+    inline bool isRunning() override;
 
-    inline void exitGame() override { renderWindow_.close(); }
+    inline void exitGame() override;
 
     art::Artist &artist() override { return artist_; }
     dj::Dj &dj() override { return dj_; }
@@ -40,7 +39,7 @@ public:
     RaylibArtist &raylibArtist() { return artist_; }
 
 private:
-    sf::RenderWindow renderWindow_;
+    void* renderWindow_; // rl::RenderTexture2D
     RaylibArtist artist_;
     RaylibTextureLoader textureLoader_;
     InputMgr input_;
@@ -52,8 +51,8 @@ private:
     int currentWindowScale_ = 1;
 
 private:
-    void handleEvent(sf::Event event);
-    void handleKeyPressed(sf::Event::KeyEvent keyEvent);
+    void handleEvent();
+    void handleKeyPressed(int keyCode);
 
     void scaleWindow(WindowScale scale);
 };

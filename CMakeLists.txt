@@ -23,7 +23,8 @@ file(GLOB_RECURSE OS1R_SOURCES CONFIGURE_DEPENDS
 add_executable(os1r ${OS1R_SOURCES})
 
 target_include_directories(os1r PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(os1r PRIVATE sfml-graphics sfml-system sfml-audio raylib)
+target_link_libraries(os1r PRIVATE raylib)
+target_link_libraries(os1r PRIVATE sfml-audio)
 target_compile_features(os1r PRIVATE cxx_std_11)
 
 add_custom_command(
